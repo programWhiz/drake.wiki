@@ -63,7 +63,7 @@ class Foo:
 
 The keyword "class" denotes a type definition in Drake.  Other words such as `type` and `struct` were considered.  Both seem harder to type, and have less history and mindshare than "class".
 
-##### Instance Variables
+#### Instance Variables
 Instance variables can be declared in the class body, with a default value to be set during construction.
 
 Instance variables can also be added in any function inside the class via direct assignment.
@@ -79,7 +79,60 @@ Once the class is finalized, the purpose of declaring all variables "up top" is 
 
 Adding an optional "default initializer" to each variable in the declaration removes the need for passing around lots of duplicate lines in constructors and initializer functions.  It also gives the reader and immediate sense of the value that the variable is expected to have.
 
-#### Constructors
+#### Keyword "me"
+Drake: `me.foo`
+
+Python: `self.foo`
+
+C/C++: `this->foo`
+
+Java/C#/JS: `this.foo`
+
+Keyword `me` always refers to the current instance of a class within an instance method of the class. Example:
+```
+class Foo:
+   x = 3
+   fn my_func():
+      # me is an instance of Foo
+      return me.x
+```
+
+The choice of keyword "me" is for a few reasons.  First, it seems to be a word rarely used in programming, so it didn't seem to conflict with existing idioms or common variable names.  Secondly, it is only two letters, and the use of "this instance" is used frequently (sometimes multiple times per line in code).
+
+The word "me" is easy to type because it only requires one finger from each hand.  The word "self" is harder to type due to the S-E jump of the left hand, and being that its 4 letters instead of two.  While the word "this" is relatively easy to type, it still requires 4 letters.
+
+#### Implicit Use of Instance variables
+In any instance method, the keyword "me" is not explicitly required to access an instance variable.  If a variable is used, and isn't in the local function scope, it will resolve to instance scope.
+
+```
+class Area:
+   pi = 3.1415
+   fn circle_area(radius): 
+      # Here, radius is in local scope, so it resolves to the local var
+      r2 = radius * radius
+      # On this line, pi is not in local scope, but is an instance variable,
+      # so it resolves to the value of `me.pi`  
+      return r2 * pi   # same as r2 * me.pi
+```
+
+When in conflict, the local variable wins, but the instance variable can still be accessed
+with `me.<var_name>`:
+```
+class Square:
+   height, width
+   
+   # In this function, the local variables height and width shadow the instance
+   # variables, so me.height and me.width are not used.
+   fn calc_area(height, width):
+      return height * width   # not me.height or me.width
+
+   fn set_height(height):
+      # Since local var height is shadowing the instance var,
+      # we must use explicit "me.height" to refer to the instance var
+      me.height = height
+```
+
+#### Constructors and Destructors
 In Drake, any class can be constructed and keywords can be passed to explicitly set values of the class without declaring explicit constructors.
 
 ```
@@ -96,12 +149,12 @@ class Foo:
        pass
 ```
 
-** Keywords ctor and dtor **
+**Keywords ctor and dtor**
 These keywords were chosen because they are only 4 characters, and relatively easier to type than something like `__init__` or an entire class name.
 
 Using an entire classname for a constructor / destructor has two problems.  First, it makes it hard to know where to look (vs a fixed location `fn ctor()` for every class).  Secondly, it becomes quite verbose should it ever need to be referred to `MyLongClass.MyLongClass`.  Third, distinguishing constructor and destructor in a language like C++ requires use of the tilde character, which shouldn't be used in function / variable names since it looks like a logical not operator.
 
-** Implicit constructors **
+**Constructors**
 
 Almost every language with classes supports constructors for the purpose of correctly initializing the internal state of an object based on some inputs.  However, Drake takes this a step further by always allowing the setting of public variables via keywords in the constructor.  This step takes place before invoking the user constructor, allowing the user to do something like this:
 
@@ -116,7 +169,7 @@ class MyClass:
 
 In this case, `x` and `sign_str` will be added to the class and initialized with their default values in the implicit construction of the object.  However, if the user sets `x` then in the explicit constructor, `sign_str` could be initialized to another value.
 
-** Destructors **
+**Destructors**
 
 In Drake, destructors are called whenever an object is destroyed (out of scope and no more references). The destructors of all objects will run when the stack unwinds during an exception as well.  The system will try to continue invoking destructors if there are exceptions inside other destructors, although this may not be possible (so destructors should be written as safely as possible).
 
