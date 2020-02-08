@@ -95,3 +95,21 @@ Unary operators always have the form:
 `[raise0]` Raises the exception in the current scope (must be used in catch block).
 
 `[raise1 e]` Raises the exception passed as the first arg
+
+## Flow Control
+
+`[yield0]` tells current function to yield to caller
+
+`[yield1 arg]` yields to calling function, with an argument
+
+`[yield_from arg]` induces a nested yield scope to the arg (which should be a function / iterable)
+
+`[return0 label]` A return statement for a function without an explicit value. Param `label` is the end of function label.  A default value for the function return type will be used as the return value.
+
+`[return1 label arg]` A return statement for a function, `label` is the end of function label, and `arg` is the value to return.
+
+`[jump label]` Causes control execution to jump to the specified label.
+
+`[jump_if arg label]` Jump to the label if `arg` evaluates to true
+
+`[jump_not arg label]` Jump to the label if `arg` evaluates to false.
