@@ -18,6 +18,29 @@ The file is plain text, and each line has this format:
 ## Instruction Set
 Each instruction is a list of items and always has the same number of arguments.
 
+### Variables
+
+`[decl0 x]` Declare a variable of type x with implicit type
+
+`[decl1 x type]` Declare a variable of type x with the given type
+
+`[get var name]` Get the value of symbol `name` in local scope, and store in `var`.
+
+`[set dst src]` Set the value referred to by dst using value referred to by src.  In C this is the equivalent of saying: `*dst = *src`.
+
+`[load dst src]` loads the reference of `src` into variable `dst`. This is equivalent in C to saying:
+`void* dst = &src`.
+
+`[del x]` Removes the node x from the graph, useful for pruning or deletion of items.
+
+### Blocks
+
+Code is orgnanized into "blocks".  A block has a beginning and an end.  Entering a block creates a new local scope to hold variables.  Exiting a block discards all local variables and continues executing the parent block.
+
+`[begin_block name]`  Begin the block with name.
+
+`[end_block name]` End the block with name.
+
 ### Binary Operators
 All binary operators have this form:
 
@@ -92,7 +115,7 @@ Unary operators always have the form:
 
 ### Exceptions
 
-`[raise0]` Raises the exception in the current scope (must be used in catch block).
+`[raise0 label]` Raises the exception in the current scope (must be used in catch block).  The label refers to the parent catch block start position.
 
 `[raise1 e]` Raises the exception passed as the first arg
 
